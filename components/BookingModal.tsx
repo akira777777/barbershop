@@ -47,6 +47,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedService && selectedBarber && selectedDate && selectedTime && customerName) {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:47',message:'handleSubmit called',data:{selectedService:selectedService?.id,selectedBarber:selectedBarber?.id,selectedDate,selectedTime,customerName},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
       const newBooking: Booking = {
         id: Math.random().toString(36).substr(2, 9),
         serviceId: selectedService.id,
@@ -59,8 +62,18 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
         status: 'confirmed',
         createdAt: Date.now(),
       };
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:62',message:'Creating booking locally (no API call)',data:{bookingId:newBooking.id,serviceId:newBooking.serviceId,barberId:newBooking.barberId,date:newBooking.date,time:newBooking.time},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
       onBook(newBooking);
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:64',message:'onBook callback called, moving to success step',data:{bookingId:newBooking.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
       setStep(5); // Success step
+    } else {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:65',message:'handleSubmit validation failed',data:{hasService:!!selectedService,hasBarber:!!selectedBarber,hasDate:!!selectedDate,hasTime:!!selectedTime,hasCustomerName:!!customerName},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
     }
   };
 

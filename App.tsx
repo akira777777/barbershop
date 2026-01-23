@@ -23,11 +23,28 @@ export const App: React.FC = () => {
   const [systemLogs, setSystemLogs] = useState<SystemLog[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>(MOCK_INVENTORY);
 
+  // #region agent log
+  React.useEffect(() => {
+    fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:24',message:'App initialized - using MOCK data from constants',data:{servicesCount:SERVICES.length,barbersCount:BARBERS.length,customersCount:MOCK_CUSTOMERS.length,inventoryCount:MOCK_INVENTORY.length,apiServiceImported:false},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+  }, []);
+  // #endregion
+
   const handleBooking = (newBooking: Booking) => {
-    setBookings((prev) => [...prev, newBooking]);
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:26',message:'handleBooking called - NO API call detected',data:{bookingId:newBooking.id,serviceId:newBooking.serviceId,barberId:newBooking.barberId,date:newBooking.date,time:newBooking.time,customerName:newBooking.customerName},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
+    setBookings((prev) => {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:28',message:'Adding booking to local state (not persisted to DB)',data:{bookingId:newBooking.id,prevBookingsCount:prev.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      return [...prev, newBooking];
+    });
 
     setCustomers((prevCustomers) => {
       const existingIndex = prevCustomers.findIndex(c => c.name === newBooking.customerName);
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:31',message:'Updating customer state',data:{customerName:newBooking.customerName,existingIndex,isNewCustomer:existingIndex<0},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
+      // #endregion
       if (existingIndex >= 0) {
         const updated = [...prevCustomers];
         updated[existingIndex] = {
@@ -67,6 +84,9 @@ export const App: React.FC = () => {
       message: `CONFIRMATION: Booking confirmed for ${newBooking.date} at ${newBooking.time} with ${barberName}.`
     };
     setSystemLogs(prev => [...prev, log]);
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:69',message:'handleBooking completed - booking only in React state, NOT in database',data:{bookingId:newBooking.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
   };
 
   const handleToggleBlock = (barberId: string, date: string, time: string) => {
