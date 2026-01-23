@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { Prisma } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { ZodError } from 'zod';
 
 // ============================================
@@ -22,17 +22,18 @@ export class AppError extends Error {
 // GLOBAL ERROR HANDLER
 // ============================================
 
-export function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+export function errorHandler(err: Error, _req: Request, res: Response, _next: NextFunction): void {
     console.error('🔴 ERROR:', err);
 
     // 1. Prisma Errors
-    if (err instanceof Prisma.PrismaClientKnownRequestError) {
-        return handlePrismaError(err, res);
+    if (err instanceof PrismaClientKnownRequestError) {
+        handlePrismaError(err, res);
+        return;
     }
 
     // 2. Zod Validation Errors
     if (err instanceof ZodError) {
-        return res.status(400).json({
+        res.status(400).json({
             success: false,
             message: 'Ошибка валидации данных',
             errors: err.errors.map((e) => ({
@@ -40,29 +41,33 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
                 message: e.message,
             })),
         });
+        return;
     }
 
     // 3. Custom App Errors
     if (err instanceof AppError) {
-        return res.status(err.statusCode).json({
+        res.status(err.statusCode).json({
             success: false,
             message: err.message,
         });
+        return;
     }
 
     // 4. JWT Errors
     if (err.name === 'JsonWebTokenError') {
-        return res.status(401).json({
+        res.status(401).json({
             success: false,
             message: 'Неверный токен авторизации',
         });
+        return;
     }
 
     if (err.name === 'TokenExpiredError') {
-        return res.status(401).json({
+        res.status(401).json({
             success: false,
             message: 'Токен авторизации истек',
         });
+        return;
     }
 
     // 5. Fallback - Internal Server Error
@@ -77,7 +82,7 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
 // PRISMA ERROR HANDLER
 // ============================================
 
-function handlePrismaError(err: Prisma.PrismaClientKnownRequestError, res: Response) {
+function handlePrismaError(err: PrismaClientKnownRequestError, res: Response) {
     switch (err.code) {
         // Unique constraint violation
         case 'P2002':

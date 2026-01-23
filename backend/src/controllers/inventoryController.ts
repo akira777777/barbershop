@@ -37,9 +37,10 @@ export const getAllInventory = asyncHandler(async (req: Request, res: Response) 
 
 export const getInventoryItemById = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const itemId = Array.isArray(id) ? id[0] : id;
 
     const item = await prisma.inventoryItem.findUnique({
-        where: { id },
+        where: { id: itemId },
     });
 
     if (!item) {
@@ -58,10 +59,11 @@ export const getInventoryItemById = asyncHandler(async (req: Request, res: Respo
 
 export const updateInventoryItem = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const itemId = Array.isArray(id) ? id[0] : id;
     const { stock, threshold } = req.body;
 
     const item = await prisma.inventoryItem.findUnique({
-        where: { id },
+        where: { id: itemId },
     });
 
     if (!item) {
@@ -69,7 +71,7 @@ export const updateInventoryItem = asyncHandler(async (req: Request, res: Respon
     }
 
     const updatedItem = await prisma.inventoryItem.update({
-        where: { id },
+        where: { id: itemId },
         data: {
             ...(stock !== undefined && { stock }),
             ...(threshold !== undefined && { threshold }),

@@ -141,9 +141,10 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
 
 export const getBookingById = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const bookingId = Array.isArray(id) ? id[0] : id;
 
     const booking = await prisma.booking.findUnique({
-        where: { id },
+        where: { id: bookingId },
         include: {
             service: true,
             barber: true,
@@ -172,15 +173,18 @@ export const getAllBookings = asyncHandler(async (req: Request, res: Response) =
     const where: any = {};
 
     if (date) {
-        where.date = new Date(date as string);
+        const dateStr = Array.isArray(date) ? date[0] : date;
+        where.date = new Date(dateStr as string);
     }
 
     if (barberId) {
-        where.barberId = barberId as string;
+        const barberIdStr = Array.isArray(barberId) ? barberId[0] : barberId;
+        where.barberId = barberIdStr as string;
     }
 
     if (status) {
-        where.status = status as string;
+        const statusStr = Array.isArray(status) ? status[0] : status;
+        where.status = statusStr as string;
     }
 
     const bookings = await prisma.booking.findMany({
@@ -206,11 +210,12 @@ export const getAllBookings = asyncHandler(async (req: Request, res: Response) =
 
 export const updateBooking = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const bookingId = Array.isArray(id) ? id[0] : id;
     const validatedData = updateBookingSchema.parse(req.body);
 
     // Проверка существования записи
     const existingBooking = await prisma.booking.findUnique({
-        where: { id },
+        where: { id: bookingId },
     });
 
     if (!existingBooking) {
@@ -224,7 +229,7 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
 
         const conflict = await prisma.booking.findFirst({
             where: {
-                id: { not: id }, // Исключаем текущую запись
+                id: { not: bookingId }, // Исключаем текущую запись
                 barberId: existingBooking.barberId,
                 date: newDate,
                 time: newTime,
@@ -241,7 +246,7 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
 
     // Обновить запись
     const updatedBooking = await prisma.booking.update({
-        where: { id },
+        where: { id: bookingId },
         data: {
             ...(validatedData.date && { date: new Date(validatedData.date) }),
             ...(validatedData.time && { time: validatedData.time }),
@@ -268,10 +273,11 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
 
 export const deleteBooking = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const bookingId = Array.isArray(id) ? id[0] : id;
 
     // Проверка существования
     const booking = await prisma.booking.findUnique({
-        where: { id },
+        where: { id: bookingId },
     });
 
     if (!booking) {
@@ -280,7 +286,7 @@ export const deleteBooking = asyncHandler(async (req: Request, res: Response) =>
 
     // Удаление
     await prisma.booking.delete({
-        where: { id },
+        where: { id: bookingId },
     });
 
     res.status(200).json({

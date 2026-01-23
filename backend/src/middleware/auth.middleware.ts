@@ -26,7 +26,7 @@ declare global {
 // AUTH MIDDLEWARE
 // ============================================
 
-export const requireAuth = (req: Request, res: Response, next: NextFunction) => {
+export const requireAuth = (req: Request, _res: Response, next: NextFunction) => {
     try {
         // 1. Получить токен из заголовка
         const authHeader = req.headers.authorization;
@@ -60,7 +60,7 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
 // ============================================
 
 export const requireRole = (...roles: string[]) => {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return (req: Request, _res: Response, next: NextFunction) => {
         if (!req.user) {
             return next(new AppError(401, 'Необходима авторизация'));
         }

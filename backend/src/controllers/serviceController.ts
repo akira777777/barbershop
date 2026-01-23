@@ -34,16 +34,18 @@ export const getAllServices = asyncHandler(async (req: Request, res: Response) =
 
 export const getServiceById = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const serviceId = Array.isArray(id) ? id[0] : id;
 
     const service = await prisma.service.findUnique({
-        where: { id },
+        where: { id: serviceId },
     });
 
     if (!service) {
-        return res.status(404).json({
+        res.status(404).json({
             success: false,
             message: 'Услуга не найдена',
         });
+        return;
     }
 
     res.status(200).json({

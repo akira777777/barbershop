@@ -45,10 +45,10 @@ export const adminLogin = asyncHandler(async (req: Request, res: Response) => {
             username: admin.username,
             role: admin.role,
         },
-        config.jwtSecret,
+        config.jwtSecret as string,
         {
             expiresIn: config.jwtExpiresIn,
-        }
+        } as jwt.SignOptions
     );
 
     res.status(200).json({
@@ -94,7 +94,7 @@ export const getAdminProfile = asyncHandler(async (req: Request, res: Response) 
 // GET DASHBOARD ANALYTICS
 // ============================================
 
-export const getDashboardAnalytics = asyncHandler(async (req: Request, res: Response) => {
+export const getDashboardAnalytics = asyncHandler(async (_req: Request, res: Response) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -144,18 +144,13 @@ export const getDashboardAnalytics = asyncHandler(async (req: Request, res: Resp
         },
     });
 
-    const monthlyRevenue = completedBookingsThisMonth.reduce((sum, booking) => {
+    const monthlyRevenue = completedBookingsThisMonth.reduce((sum: number, booking: any) => {
         return sum + Number(booking.service.price);
     }, 0);
 
     // 7. Low stock items
-    const lowStockItems = await prisma.inventoryItem.findMany({
-        where: {
-            stock: {
-                lte: prisma.inventoryItem.fields.threshold,
-            },
-        },
-    });
+    const allInventoryItems = await prisma.inventoryItem.findMany();
+    const lowStockItems = allInventoryItems.filter(item => item.stock <= item.threshold);
 
     // 8. График записей по дням (последние 7 дней)
     const bookingsByDay = await Promise.all(
@@ -188,7 +183,7 @@ export const getDashboardAnalytics = asyncHandler(async (req: Request, res: Resp
     });
 
     const serviceCounts = allBookings.reduce(
-        (acc, booking) => {
+        (acc: Record<string, number>, booking: any) => {
             const serviceName = booking.service.name;
             acc[serviceName] = (acc[serviceName] || 0) + 1;
             return acc;
@@ -198,7 +193,7 @@ export const getDashboardAnalytics = asyncHandler(async (req: Request, res: Resp
 
     const topServices = Object.entries(serviceCounts)
         .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => b.count - a.count)
+        .sort((a: { name: string; count: number }, b: { name: string; count: number }) => b.count - a.count)
         .slice(0, 5);
 
     res.status(200).json({

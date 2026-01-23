@@ -6,7 +6,7 @@ import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 // GET ALL BARBERS (Public)
 // ============================================
 
-export const getAllBarbers = asyncHandler(async (req: Request, res: Response) => {
+export const getAllBarbers = asyncHandler(async (_req: Request, res: Response) => {
     const barbers = await prisma.barber.findMany({
         where: { isActive: true },
         orderBy: { name: 'asc' },
@@ -25,9 +25,10 @@ export const getAllBarbers = asyncHandler(async (req: Request, res: Response) =>
 
 export const getBarberById = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const barberId = Array.isArray(id) ? id[0] : id;
 
     const barber = await prisma.barber.findUnique({
-        where: { id },
+        where: { id: barberId },
     });
 
     if (!barber) {
@@ -47,14 +48,16 @@ export const getBarberById = asyncHandler(async (req: Request, res: Response) =>
 export const getBarberSchedule = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { date } = req.query;
+    const barberId = Array.isArray(id) ? id[0] : id;
+    const dateStr = Array.isArray(date) ? date[0] : date;
 
-    if (!date) {
+    if (!dateStr || typeof dateStr !== 'string') {
         throw new AppError(400, 'Параметр date обязателен (формат: YYYY-MM-DD)');
     }
 
     // Проверка существования мастера
     const barber = await prisma.barber.findUnique({
-        where: { id },
+        where: { id: barberId },
     });
 
     if (!barber) {
@@ -64,8 +67,8 @@ export const getBarberSchedule = asyncHandler(async (req: Request, res: Response
     // Получить все записи на эту дату
     const bookings = await prisma.booking.findMany({
         where: {
-            barberId: id,
-            date: new Date(date as string),
+            barberId: barberId,
+            date: new Date(dateStr),
             status: {
                 in: ['pending', 'confirmed', 'blocked'],
             },
@@ -85,8 +88,8 @@ export const getBarberSchedule = asyncHandler(async (req: Request, res: Response
     // Получить заблокированные слоты
     const blockedSlots = await prisma.blockedSlot.findMany({
         where: {
-            barberId: id,
-            date: new Date(date as string),
+            barberId: barberId,
+            date: new Date(dateStr),
         },
     });
 
@@ -94,7 +97,7 @@ export const getBarberSchedule = asyncHandler(async (req: Request, res: Response
         success: true,
         data: {
             barber,
-            date: date as string,
+            date: dateStr,
             bookings,
             blockedSlots,
         },

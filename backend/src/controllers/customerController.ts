@@ -50,9 +50,10 @@ export const getAllCustomers = asyncHandler(async (req: Request, res: Response) 
 
 export const getCustomerById = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const customerId = Array.isArray(id) ? id[0] : id;
 
     const customer = await prisma.customer.findUnique({
-        where: { id },
+        where: { id: customerId },
         include: {
             preferredBarber: true,
             bookings: {
@@ -83,10 +84,11 @@ export const getCustomerById = asyncHandler(async (req: Request, res: Response) 
 
 export const updateCustomer = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const customerId = Array.isArray(id) ? id[0] : id;
     const { name, email, preferredBarberId, styleNotes, notes, status } = req.body;
 
     const customer = await prisma.customer.findUnique({
-        where: { id },
+        where: { id: customerId },
     });
 
     if (!customer) {
@@ -94,7 +96,7 @@ export const updateCustomer = asyncHandler(async (req: Request, res: Response) =
     }
 
     const updatedCustomer = await prisma.customer.update({
-        where: { id },
+        where: { id: customerId },
         data: {
             ...(name && { name }),
             ...(email !== undefined && { email }),

@@ -62,7 +62,7 @@ if (config.nodeEnv === 'development') {
 // HEALTH CHECK
 // ============================================
 
-app.get('/api/health', (req: Request, res: Response) => {
+app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({
         success: true,
         message: '🟢 Server is healthy',
