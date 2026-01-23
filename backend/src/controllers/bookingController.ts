@@ -14,61 +14,61 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
 
     const { serviceId, barberId, date, time, customerName, customerPhone, specialRequests } = validatedData;
 
-    // 2. Проверка существования услуги
-    const service = await prisma.service.findUnique({
-        where: { id: serviceId },
-    });
+    // 2. Параллельные проверки в базе данных
+    const [service, barber, existingBooking, blockedSlot, customer] = await Promise.all([
+        // Проверка существования услуги
+        prisma.service.findUnique({
+            where: { id: serviceId },
+        }),
+        // Проверка существования мастера
+        prisma.barber.findUnique({
+            where: { id: barberId },
+        }),
+        // Проверка коллизий (запись на это время уже существует?)
+        prisma.booking.findFirst({
+            where: {
+                barberId,
+                date: new Date(date),
+                time,
+                status: {
+                    in: ['pending', 'confirmed', 'blocked'],
+                },
+            },
+        }),
+        // Проверка заблокированных слотов
+        prisma.blockedSlot.findUnique({
+            where: {
+                barberId_date_time: {
+                    barberId,
+                    date: new Date(date),
+                    time,
+                },
+            },
+        }),
+        // Попытка найти существующего клиента по телефону
+        prisma.customer.findUnique({
+            where: { phone: customerPhone },
+        }),
+    ]);
 
+    // 3. Валидация результатов
     if (!service || !service.isActive) {
         throw new AppError(404, 'Услуга не найдена или недоступна');
     }
-
-    // 3. Проверка существования мастера
-    const barber = await prisma.barber.findUnique({
-        where: { id: barberId },
-    });
 
     if (!barber || !barber.isActive) {
         throw new AppError(404, 'Мастер не найден или недоступен');
     }
 
-    // 4. Проверка коллизий (запись на это время уже существует?)
-    const existingBooking = await prisma.booking.findFirst({
-        where: {
-            barberId,
-            date: new Date(date),
-            time,
-            status: {
-                in: ['pending', 'confirmed', 'blocked'],
-            },
-        },
-    });
-
     if (existingBooking) {
         throw new AppError(409, 'Этот временной слот уже занят. Пожалуйста, выберите другое время');
     }
-
-    // 5. Проверка заблокированных слотов
-    const blockedSlot = await prisma.blockedSlot.findUnique({
-        where: {
-            barberId_date_time: {
-                barberId,
-                date: new Date(date),
-                time,
-            },
-        },
-    });
 
     if (blockedSlot) {
         throw new AppError(409, 'Этот временной слот недоступен');
     }
 
-    // 6. Попытка найти существующего клиента по телефону
-    let customer = await prisma.customer.findUnique({
-        where: { phone: customerPhone },
-    });
-
-    // 7. Если клиент найден - обновляем статистику
+    // 4. Обновление или создание клиента
     if (customer) {
         customer = await prisma.customer.update({
             where: { id: customer.id },
@@ -79,7 +79,6 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
             },
         });
     } else {
-        // 8. Если клиент новый - создаем запись
         customer = await prisma.customer.create({
             data: {
                 id: uuidv4(),
