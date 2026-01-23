@@ -64,34 +64,34 @@ export const getBarberSchedule = asyncHandler(async (req: Request, res: Response
         throw new AppError(404, 'Мастер не найден');
     }
 
-    // Получить все записи на эту дату
-    const bookings = await prisma.booking.findMany({
-        where: {
-            barberId: barberId,
-            date: new Date(dateStr),
-            status: {
-                in: ['pending', 'confirmed', 'blocked'],
-            },
-        },
-        include: {
-            service: true,
-            customer: {
-                select: {
-                    name: true,
-                    phone: true,
+    // Получить все записи и заблокированные слоты параллельно
+    const [bookings, blockedSlots] = await Promise.all([
+        prisma.booking.findMany({
+            where: {
+                barberId: barberId,
+                date: new Date(dateStr),
+                status: {
+                    in: ['pending', 'confirmed', 'blocked'],
                 },
             },
-        },
-        orderBy: { time: 'asc' },
-    });
-
-    // Получить заблокированные слоты
-    const blockedSlots = await prisma.blockedSlot.findMany({
-        where: {
-            barberId: barberId,
-            date: new Date(dateStr),
-        },
-    });
+            include: {
+                service: true,
+                customer: {
+                    select: {
+                        name: true,
+                        phone: true,
+                    },
+                },
+            },
+            orderBy: { time: 'asc' },
+        }),
+        prisma.blockedSlot.findMany({
+            where: {
+                barberId: barberId,
+                date: new Date(dateStr),
+            },
+        }),
+    ]);
 
     res.status(200).json({
         success: true,
