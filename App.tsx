@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HashRouter } from 'react-router-dom';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Scissors, Monitor, MessageCircle, Menu, X, Instagram, Facebook, Twitter, Calendar, MapPin, Clock, Phone, Sun, Moon, ShoppingBag, Star } from 'lucide-react';
 import { BARBERS, SERVICES, MOCK_CUSTOMERS, SHOP_ADDRESS, MOCK_INVENTORY } from './constants';
 import { Booking, Customer, SystemLog, InventoryItem } from './types';
@@ -171,6 +172,9 @@ export const App: React.FC = () => {
         onClose={() => setIsBookingOpen(false)} 
         onBook={handleBooking}
       />
+      
+      {/* Vercel Speed Insights - tracks performance metrics */}
+      <SpeedInsights />
     </div>
   );
 };

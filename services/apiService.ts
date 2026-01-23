@@ -163,6 +163,22 @@ export const apiService = {
     });
     return response.data.data;
   },
+
+  // ============================================
+  // GEMINI AI ENDPOINTS
+  // ============================================
+
+  // Chat with Gemini AI (via backend to keep API key secure)
+  chatWithGemini: async (message: string) => {
+    const response = await api.post('/gemini/chat', { message });
+    return response.data.data;
+  },
+
+  // Reset Gemini chat session
+  resetGeminiSession: async () => {
+    const response = await api.post('/gemini/reset');
+    return response.data;
+  },
 };
 
 export default apiService;

@@ -39,6 +39,9 @@ const envSchema = z.object({
     SMTP_USER: z.string().email().optional(),
     SMTP_PASS: z.string().optional(),
 
+    // Gemini AI (optional)
+    GEMINI_API_KEY: z.string().optional(),
+
     // Frontend
     FRONTEND_URL: z.string().url().default('http://localhost:5173'),
 
@@ -88,6 +91,9 @@ export const config = {
         user: parsedEnv.data.SMTP_USER,
         pass: parsedEnv.data.SMTP_PASS,
     },
+
+    // Gemini AI
+    geminiApiKey: parsedEnv.data.GEMINI_API_KEY,
 
     // Frontend
     frontendUrl: parsedEnv.data.FRONTEND_URL,
