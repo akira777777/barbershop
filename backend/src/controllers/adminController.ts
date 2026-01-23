@@ -173,28 +173,41 @@ export const getDashboardAnalytics = asyncHandler(async (_req: Request, res: Res
     );
 
     // 9. Топ услуг
-    const allBookings = await prisma.booking.findMany({
+    const topServiceGroups = await prisma.booking.groupBy({
+        by: ['serviceId'],
         where: {
             createdAt: { gte: monthAgo },
         },
-        include: {
-            service: true,
+        _count: {
+            serviceId: true,
+        },
+        orderBy: {
+            _count: {
+                serviceId: 'desc',
+            },
+        },
+        take: 5,
+    });
+
+    const serviceIds = topServiceGroups.map((g) => g.serviceId);
+
+    const services = await prisma.service.findMany({
+        where: {
+            id: { in: serviceIds },
+        },
+        select: {
+            id: true,
+            name: true,
         },
     });
 
-    const serviceCounts = allBookings.reduce(
-        (acc: Record<string, number>, booking: any) => {
-            const serviceName = booking.service.name;
-            acc[serviceName] = (acc[serviceName] || 0) + 1;
-            return acc;
-        },
-        {} as Record<string, number>
-    );
-
-    const topServices = Object.entries(serviceCounts)
-        .map(([name, count]) => ({ name, count }))
-        .sort((a: { name: string; count: number }, b: { name: string; count: number }) => b.count - a.count)
-        .slice(0, 5);
+    const topServices = topServiceGroups.map((group) => {
+        const service = services.find((s) => s.id === group.serviceId);
+        return {
+            name: service?.name || 'Unknown',
+            count: group._count.serviceId,
+        };
+    });
 
     res.status(200).json({
         success: true,
