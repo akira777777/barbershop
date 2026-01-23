@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { GoogleGenAI, Chat } from '@google/genai';
-import { prisma } from '../config/database.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 
 // Initialize Gemini client (server-side only)
