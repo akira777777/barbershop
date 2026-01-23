@@ -3,6 +3,7 @@ import { prisma } from '../config/database.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { createBookingSchema, updateBookingSchema } from '../validators/booking.validator.js';
 import { v4 as uuidv4 } from 'uuid';
+import { notificationService } from '../services/notificationService.js';
 
 // ============================================
 // CREATE BOOKING (Public)
@@ -15,7 +16,8 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
     const { serviceId, barberId, date, time, customerName, customerPhone, specialRequests } = validatedData;
 
     // 2. Параллельные проверки в базе данных
-    const [service, barber, existingBooking, blockedSlot, customer] = await Promise.all([
+    // eslint-disable-next-line prefer-const
+    let [service, barber, existingBooking, blockedSlot, customer] = await Promise.all([
         // Проверка существования услуги
         prisma.service.findUnique({
             where: { id: serviceId },
@@ -112,8 +114,8 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
         },
     });
 
-    // 10. [TODO] Отправить уведомление клиенту (Telegram/Email)
-    // await notificationService.sendBookingConfirmation(booking);
+    // 10. Отправить уведомление клиенту (Telegram/Email)
+    await notificationService.sendBookingConfirmation(booking);
 
     // 11. Создать системный лог
     await prisma.systemLog.create({

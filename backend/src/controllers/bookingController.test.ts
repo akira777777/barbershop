@@ -1,93 +1,115 @@
-import { createBooking } from './bookingController';
-import { prisma } from '../config/database';
-import { AppError } from '../middleware/errorHandler';
-import { createBookingSchema } from '../validators/booking.validator';
-import { v4 as uuidv4 } from 'uuid';
+import { jest, expect } from '@jest/globals';
 
-jest.mock('../config/database', () => ({
-  prisma: {
-    service: {
-      findUnique: jest.fn(),
+// Define mocks
+const mockPrisma = {
+    service: { findUnique: jest.fn() },
+    barber: { findUnique: jest.fn() },
+    booking: { findFirst: jest.fn(), create: jest.fn() },
+    blockedSlot: { findUnique: jest.fn() },
+    customer: { findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
+    systemLog: { create: jest.fn() },
+};
+
+const mockCreateBookingSchema = { parse: jest.fn() };
+const mockUuid = jest.fn();
+const mockNotificationService = { sendBookingConfirmation: jest.fn() };
+
+// Mock modules
+jest.unstable_mockModule('../config/environment.js', () => ({
+    config: {
+        telegramBotToken: 'test',
+        telegramChatId: '123',
+        smtp: {},
     },
-    barber: {
-      findUnique: jest.fn(),
-    },
-    booking: {
-      findFirst: jest.fn(),
-      create: jest.fn(),
-    },
-    blockedSlot: {
-      findUnique: jest.fn(),
-    },
-    customer: {
-      findUnique: jest.fn(),
-      update: jest.fn(),
-      create: jest.fn(),
-    },
-    systemLog: {
-        create: jest.fn(),
-    },
-  },
 }));
 
-jest.mock('../validators/booking.validator', () => ({
-    createBookingSchema: {
-      parse: jest.fn(),
-    },
-  }));
+jest.unstable_mockModule('../config/database.js', () => ({
+    prisma: mockPrisma,
+}));
 
-  jest.mock('uuid', () => ({
-    v4: jest.fn(),
-  }));
+jest.unstable_mockModule('../validators/booking.validator.js', () => ({
+    createBookingSchema: mockCreateBookingSchema,
+    updateBookingSchema: { parse: jest.fn() },
+}));
+
+jest.unstable_mockModule('uuid', () => ({
+    v4: mockUuid,
+}));
+
+jest.unstable_mockModule('../services/notificationService.js', () => ({
+    notificationService: mockNotificationService,
+}));
+
+jest.unstable_mockModule('../middleware/errorHandler.js', () => ({
+    asyncHandler: (fn: any) => fn,
+    AppError: class extends Error {},
+}));
 
 describe('createBooking', () => {
-  let req;
-  let res;
-  let next;
+    let createBooking: any;
+    let req: any;
+    let res: any;
+    let next: any;
 
-  beforeEach(() => {
-    req = {
-      body: {
-        serviceId: 'service1',
-        barberId: 'barber1',
-        date: '2024-01-01',
-        time: '10:00',
-        customerName: 'Test Customer',
-        customerPhone: '1234567890',
-        specialRequests: '',
-      },
-    };
-    res = {
-      status: jest.fn().mockReturnThis(),
-      json: jest.fn(),
-    };
-    next = jest.fn();
-    jest.mocked(createBookingSchema.parse).mockReturnValue(req.body);
-    jest.mocked(uuidv4).mockReturnValue('mock-uuid');
-  });
+    beforeAll(async () => {
+        const module = await import('./bookingController.js');
+        createBooking = module.createBooking;
+    });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
+    beforeEach(() => {
+        jest.clearAllMocks();
 
-  it('should create a booking successfully', async () => {
-    jest.mocked(prisma.service.findUnique).mockResolvedValue({ id: 'service1', isActive: true });
-    jest.mocked(prisma.barber.findUnique).mockResolvedValue({ id: 'barber1', isActive: true });
-    jest.mocked(prisma.booking.findFirst).mockResolvedValue(null);
-    jest.mocked(prisma.blockedSlot.findUnique).mockResolvedValue(null);
-    jest.mocked(prisma.customer.findUnique).mockResolvedValue(null);
-    jest.mocked(prisma.customer.create).mockResolvedValue({ id: 'customer1' });
-    jest.mocked(prisma.booking.create).mockResolvedValue({ id: 'booking1' });
-    jest.mocked(prisma.systemLog.create).mockResolvedValue({ id: 'log1' });
+        req = {
+            body: {
+                serviceId: 'service1',
+                barberId: 'barber1',
+                date: '2024-01-01',
+                time: '10:00',
+                customerName: 'Test Customer',
+                customerPhone: '1234567890',
+                specialRequests: '',
+            },
+        };
+        res = {
+            status: jest.fn(),
+            json: jest.fn(),
+        };
+        res.status.mockReturnValue(res);
+        next = jest.fn();
 
-    await createBooking(req, res, next);
+        (mockCreateBookingSchema.parse as any).mockReturnValue(req.body);
+        (mockUuid as any).mockReturnValue('mock-uuid');
+    });
 
-    expect(res.status).toHaveBeenCalledWith(201);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        success: true,
-        message: 'Запись успешно создана!',
-      })
-    );
-  });
+    it('should create a booking successfully', async () => {
+        (mockPrisma.service.findUnique as any).mockResolvedValue({ id: 'service1', isActive: true });
+        (mockPrisma.barber.findUnique as any).mockResolvedValue({ id: 'barber1', isActive: true });
+        (mockPrisma.booking.findFirst as any).mockResolvedValue(null);
+        (mockPrisma.blockedSlot.findUnique as any).mockResolvedValue(null);
+        (mockPrisma.customer.findUnique as any).mockResolvedValue(null);
+        (mockPrisma.customer.create as any).mockResolvedValue({ id: 'customer1' });
+        (mockPrisma.booking.create as any).mockResolvedValue({
+            id: 'booking1',
+            service: { name: 'Service' },
+            barber: { name: 'Barber' },
+            customer: { name: 'Customer', email: 'test@test.com' },
+            date: new Date(),
+            time: '10:00',
+            customerName: 'Customer',
+            customerPhone: '123',
+        });
+        (mockPrisma.systemLog.create as any).mockResolvedValue({ id: 'log1' });
+
+        await createBooking(req, res, next);
+
+        expect(res.status).toHaveBeenCalledWith(201);
+        expect(res.json).toHaveBeenCalledWith(
+            expect.objectContaining({
+                success: true,
+                message: 'Запись успешно создана!',
+            })
+        );
+
+        expect(mockNotificationService.sendBookingConfirmation).toHaveBeenCalled();
+    });
 });
