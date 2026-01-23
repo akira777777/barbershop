@@ -15,7 +15,7 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
     const { serviceId, barberId, date, time, customerName, customerPhone, specialRequests } = validatedData;
 
     // 2. Параллельные проверки в базе данных
-    const [service, barber, existingBooking, blockedSlot, customer] = await Promise.all([
+    const [service, barber, existingBooking, blockedSlot, existingCustomer] = await Promise.all([
         // Проверка существования услуги
         prisma.service.findUnique({
             where: { id: serviceId },
@@ -50,6 +50,8 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
             where: { phone: customerPhone },
         }),
     ]);
+
+    let customer = existingCustomer;
 
     // 3. Валидация результатов
     if (!service || !service.isActive) {
@@ -116,7 +118,7 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
     // await notificationService.sendBookingConfirmation(booking);
 
     // 11. Создать системный лог
-    await prisma.systemLog.create({
+    prisma.systemLog.create({
         data: {
             id: uuidv4(),
             type: 'confirmation',
@@ -125,6 +127,8 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
             status: 'sent',
             bookingId: booking.id,
         },
+    }).catch((err) => {
+        console.error('Ошибка создания системного лога:', err);
     });
 
     res.status(201).json({
