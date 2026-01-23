@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>V-BARBER | Premium Grooming</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              // New Design Colors (V-BARBER)
+              primary: '#eebd2b',
+              'primary-hover': '#cfa220',
+              'background-light': '#f8f7f6',
+              'background-dark': '#12110d',
+              'surface-dark': '#1e1a11',
+              'card-dark': '#18181b',
+              
+              // Legacy/Admin Colors (Blade & Fade)
+              barber: {
+                50: '#f9f7f5',
+                100: '#efece6',
+                200: '#dad2c7',
+                300: '#bfaf9d',
+                400: '#a38a71',
+                500: '#8c6e4e',
+                600: '#73563d',
+                700: '#5e4533',
+                800: '#4d392d',
+                900: '#403027',
+                950: '#221914',
+              },
+              telegram: {
+                bg: '#0e1621',
+                secondary: '#17212b',
+                primary: '#2b5278',
+                accent: '#5288c1',
+                messageIn: '#182533',
+                messageOut: '#2b5278',
+                text: '#f5f5f5',
+                textSecondary: '#7f91a4'
+              }
+            },
+            fontFamily: {
+              display: ['Anton', 'sans-serif'], // Updated to Anton for the new design
+              body: ['Space Grotesk', 'sans-serif'],
+              sans: ['Noto Sans', 'sans-serif'],
+              serif: ['Playfair Display', 'serif'], 
+            },
+            backgroundImage: {
+              'hero-pattern': "url('https://www.transparenttextures.com/patterns/cubes.png')",
+            }
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Sans:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+      body {
+        font-family: 'Noto Sans', 'Inter', sans-serif;
+        background-color: #12110d;
+        color: #f3f4f6;
+      }
+      h1, h2, h3, h4, .font-display {
+        font-family: 'Anton', sans-serif;
+        letter-spacing: 0.05em;
+      }
+      .font-body {
+        font-family: 'Space Grotesk', sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      /* Telegram Background Pattern Simulation */
+      .telegram-bg {
+        background-color: #0e1621;
+        background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H22v18h-2V22h-2v18h-2V22h-2v18h-2V22H8v18H6V22H4v18H2V22H0v-1.5h20zM22 22h18v2H22v-2zm0-4h18v2H22v-2zm0-4h18v2H22v-2zm0-4h18v2H22v-2zm0-4h18v2H22V2z' fill='%23131c28' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+      }
+      
+      /* Smooth scroll */
+      html {
+        scroll-behavior: smooth;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+    "recharts": "https://esm.sh/recharts@^3.7.0",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.12.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

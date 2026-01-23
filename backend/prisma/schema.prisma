@@ -1,0 +1,251 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// МОДЕЛЬ 1: УСЛУГИ (Services)
+// ============================================
+model Service {
+  id          String    @id @default(uuid())
+  name        String
+  duration    Int       // Длительность в минутах
+  price       Decimal   @db.Decimal(10, 2)
+  description String
+  category    ServiceCategory?
+  videoUrl    String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  bookings    Booking[]
+
+  @@index([category])
+  @@map("services")
+}
+
+enum ServiceCategory {
+  hair
+  beard
+  combo
+  kids
+
+  @@map("service_category")
+}
+
+// ============================================
+// МОДЕЛЬ 2: МАСТЕРА (Barbers)
+// ============================================
+model Barber {
+  id          String   @id @default(uuid())
+  name        String
+  role        String   // "Master Barber", "Senior Stylist", etc.
+  image       String
+  specialties String[] // Массив специализаций
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  bookings     Booking[]
+  blockedSlots BlockedSlot[]
+  preferredBy  Customer[]    @relation("PreferredBarber")
+
+  @@index([isActive])
+  @@map("barbers")
+}
+
+// ============================================
+// МОДЕЛЬ 3: КЛИЕНТЫ (Customers)
+// ============================================
+model Customer {
+  id                String         @id @default(uuid())
+  name              String
+  phone             String         @unique
+  email             String?
+  totalVisits       Int            @default(0)
+  lastVisit         DateTime?
+  joinDate          DateTime       @default(now())
+  status            CustomerStatus @default(new)
+  
+  // Preferences
+  preferredBarberId String?
+  preferredBarber   Barber?        @relation("PreferredBarber", fields: [preferredBarberId], references: [id], onDelete: SetNull)
+  styleNotes        String?        // "Low fade, hard part on left"
+  
+  notes             String?        // Общие заметки о клиенте
+  
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  // Relations
+  bookings          Booking[]
+
+  @@index([phone])
+  @@index([status])
+  @@index([lastVisit])
+  @@map("customers")
+}
+
+enum CustomerStatus {
+  new
+  active
+  churn_risk
+
+  @@map("customer_status")
+}
+
+// ============================================
+// МОДЕЛЬ 4: ЗАПИСИ (Bookings)
+// ============================================
+model Booking {
+  id              String        @id @default(uuid())
+  
+  // Foreign Keys
+  serviceId       String
+  service         Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  
+  barberId        String
+  barber          Barber        @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  
+  customerId      String?       // Может быть null для new customers
+  customer        Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  
+  // Booking Details
+  date            DateTime      @db.Date
+  time            String        // "10:00 AM", "02:30 PM" etc.
+  
+  // Customer Info (даже если нет связи с Customer)
+  customerName    String
+  customerPhone   String
+  specialRequests String?
+  
+  // Status
+  status          BookingStatus @default(pending)
+  
+  // Timestamps
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([barberId, date, time]) // Предотвращает двойные записи
+  @@index([date, status])
+  @@index([barberId, date])
+  @@index([customerId])
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  completed
+  cancelled
+  blocked
+
+  @@map("booking_status")
+}
+
+// ============================================
+// МОДЕЛЬ 5: ЗАБЛОКИРОВАННЫЕ СЛОТЫ
+// ============================================
+model BlockedSlot {
+  id        String   @id @default(uuid())
+  barberId  String
+  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  
+  date      DateTime @db.Date
+  time      String
+  reason    String?  // "Обед", "Личное время", etc.
+  createdBy String?  // ID админа, который создал блокировку
+  
+  createdAt DateTime @default(now())
+
+  @@unique([barberId, date, time])
+  @@index([barberId, date])
+  @@map("blocked_slots")
+}
+
+// ============================================
+// МОДЕЛЬ 6: ИНВЕНТАРЬ (Inventory)
+// ============================================
+model InventoryItem {
+  id        String   @id @default(uuid())
+  name      String
+  stock     Int      // Текущий остаток
+  threshold Int      // Минимальный порог для уведомлений
+  unit      String   // "bottles", "tins", "rolls"
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([stock]) // Для быстрого поиска low-stock items
+  @@map("inventory_items")
+}
+
+// ============================================
+// МОДЕЛЬ 7: СИСТЕМНЫЕ ЛОГИ (System Logs)
+// ============================================
+model SystemLog {
+  id        String         @id @default(uuid())
+  type      SystemLogType
+  recipient String         // Номер телефона или email
+  message   String
+  status    LogStatus      @default(queued)
+  timestamp DateTime       @default(now())
+  
+  // Metadata (опционально)
+  bookingId String?        // Связь с записью, если лог касается записи
+  error     String?        // Текст ошибки, если status = failed
+
+  @@index([timestamp])
+  @@index([status])
+  @@map("system_logs")
+}
+
+enum SystemLogType {
+  confirmation
+  reminder
+  review_request
+  inventory_alert
+  promo_sent
+
+  @@map("system_log_type")
+}
+
+enum LogStatus {
+  queued
+  sent
+  failed
+
+  @@map("log_status")
+}
+
+// ============================================
+// МОДЕЛЬ 8: АДМИНЫ (Admin Users)
+// ============================================
+model AdminUser {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String   // bcrypt hash
+  role         AdminRole @default(admin)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admin_users")
+}
+
+enum AdminRole {
+  super_admin
+  admin
+  manager
+
+  @@map("admin_role")
+}
