@@ -15,7 +15,7 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
     const { serviceId, barberId, date, time, customerName, customerPhone, specialRequests } = validatedData;
 
     // 2. Параллельные проверки в базе данных
-    const [service, barber, existingBooking, blockedSlot, customer] = await Promise.all([
+    const [service, barber, existingBooking, blockedSlot, foundCustomer] = await Promise.all([
         // Проверка существования услуги
         prisma.service.findUnique({
             where: { id: serviceId },
@@ -50,6 +50,8 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
             where: { phone: customerPhone },
         }),
     ]);
+
+    let customer = foundCustomer;
 
     // 3. Валидация результатов
     if (!service || !service.isActive) {
