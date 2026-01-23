@@ -1,5 +1,6 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
+import compression from 'compression';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
@@ -15,6 +16,9 @@ const app: Application = express();
 
 // Helmet - устанавливает различные HTTP заголовки для безопасности
 app.use(helmet());
+
+// Gzip compression
+app.use(compression());
 
 // CORS - разрешает запросы только с фронтенда
 app.use(
