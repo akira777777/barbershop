@@ -153,24 +153,40 @@ export const getDashboardAnalytics = asyncHandler(async (_req: Request, res: Res
     const lowStockItems = allInventoryItems.filter(item => item.stock <= item.threshold);
 
     // 8. График записей по дням (последние 7 дней)
-    const bookingsByDay = await Promise.all(
-        Array.from({ length: 7 }, async (_, i) => {
-            const date = new Date(today);
-            date.setDate(date.getDate() - (6 - i));
+    const startDate = new Date(today);
+    startDate.setDate(startDate.getDate() - 6);
 
-            const count = await prisma.booking.count({
-                where: {
-                    date,
-                    status: { notIn: ['cancelled'] },
-                },
-            });
+    const groupedBookings = await prisma.booking.groupBy({
+        by: ['date'],
+        where: {
+            date: {
+                gte: startDate,
+                lte: today,
+            },
+            status: { notIn: ['cancelled'] },
+        },
+        _count: {
+            _all: true,
+        },
+    });
 
-            return {
-                date: date.toISOString().split('T')[0],
-                bookings: count,
-            };
-        })
-    );
+    const bookingsMap = new Map<string, number>();
+    groupedBookings.forEach((item: { date: Date; _count: { _all: number } }) => {
+        const dateStr = item.date.toISOString().split('T')[0];
+        const currentCount = bookingsMap.get(dateStr) || 0;
+        bookingsMap.set(dateStr, currentCount + item._count._all);
+    });
+
+    const bookingsByDay = Array.from({ length: 7 }, (_, i) => {
+        const date = new Date(today);
+        date.setDate(date.getDate() - (6 - i));
+        const dateStr = date.toISOString().split('T')[0];
+
+        return {
+            date: dateStr,
+            bookings: bookingsMap.get(dateStr) || 0,
+        };
+    });
 
     // 9. Топ услуг
     const allBookings = await prisma.booking.findMany({
