@@ -104,83 +104,96 @@ export const getDashboardAnalytics = asyncHandler(async (_req: Request, res: Res
     const monthAgo = new Date(today);
     monthAgo.setMonth(monthAgo.getMonth() - 1);
 
-    // 1. Общее количество записей
-    const totalBookings = await prisma.booking.count();
+    const [
+        totalBookings,
+        todayBookings,
+        weekBookings,
+        totalCustomers,
+        newCustomersThisMonth,
+        completedBookingsThisMonth,
+        allInventoryItems,
+        bookingsByDay,
+        allBookings,
+    ] = await Promise.all([
+        // 1. Общее количество записей
+        prisma.booking.count(),
 
-    // 2. Записи на сегодня
-    const todayBookings = await prisma.booking.count({
-        where: {
-            date: today,
-            status: { notIn: ['cancelled'] },
-        },
-    });
+        // 2. Записи на сегодня
+        prisma.booking.count({
+            where: {
+                date: today,
+                status: { notIn: ['cancelled'] },
+            },
+        }),
 
-    // 3. Записи на неделю
-    const weekBookings = await prisma.booking.count({
-        where: {
-            date: { gte: today },
-            status: { notIn: ['cancelled'] },
-        },
-    });
+        // 3. Записи на неделю
+        prisma.booking.count({
+            where: {
+                date: { gte: today },
+                status: { notIn: ['cancelled'] },
+            },
+        }),
 
-    // 4. Общее количество клиентов
-    const totalCustomers = await prisma.customer.count();
+        // 4. Общее количество клиентов
+        prisma.customer.count(),
 
-    // 5. Новые клиенты за месяц
-    const newCustomersThisMonth = await prisma.customer.count({
-        where: {
-            joinDate: { gte: monthAgo },
-        },
-    });
+        // 5. Новые клиенты за месяц
+        prisma.customer.count({
+            where: {
+                joinDate: { gte: monthAgo },
+            },
+        }),
 
-    // 6. Доход за месяц (по завершенным записям)
-    const completedBookingsThisMonth = await prisma.booking.findMany({
-        where: {
-            status: 'completed',
-            createdAt: { gte: monthAgo },
-        },
-        include: {
-            service: true,
-        },
-    });
+        // 6. Доход за месяц (по завершенным записям)
+        prisma.booking.findMany({
+            where: {
+                status: 'completed',
+                createdAt: { gte: monthAgo },
+            },
+            include: {
+                service: true,
+            },
+        }),
+
+        // 7. Low stock items
+        prisma.inventoryItem.findMany(),
+
+        // 8. График записей по дням (последние 7 дней)
+        Promise.all(
+            Array.from({ length: 7 }, async (_, i) => {
+                const date = new Date(today);
+                date.setDate(date.getDate() - (6 - i));
+
+                const count = await prisma.booking.count({
+                    where: {
+                        date,
+                        status: { notIn: ['cancelled'] },
+                    },
+                });
+
+                return {
+                    date: date.toISOString().split('T')[0],
+                    bookings: count,
+                };
+            })
+        ),
+
+        // 9. Топ услуг
+        prisma.booking.findMany({
+            where: {
+                createdAt: { gte: monthAgo },
+            },
+            include: {
+                service: true,
+            },
+        }),
+    ]);
 
     const monthlyRevenue = completedBookingsThisMonth.reduce((sum: number, booking: any) => {
         return sum + Number(booking.service.price);
     }, 0);
 
-    // 7. Low stock items
-    const allInventoryItems = await prisma.inventoryItem.findMany();
     const lowStockItems = allInventoryItems.filter(item => item.stock <= item.threshold);
-
-    // 8. График записей по дням (последние 7 дней)
-    const bookingsByDay = await Promise.all(
-        Array.from({ length: 7 }, async (_, i) => {
-            const date = new Date(today);
-            date.setDate(date.getDate() - (6 - i));
-
-            const count = await prisma.booking.count({
-                where: {
-                    date,
-                    status: { notIn: ['cancelled'] },
-                },
-            });
-
-            return {
-                date: date.toISOString().split('T')[0],
-                bookings: count,
-            };
-        })
-    );
-
-    // 9. Топ услуг
-    const allBookings = await prisma.booking.findMany({
-        where: {
-            createdAt: { gte: monthAgo },
-        },
-        include: {
-            service: true,
-        },
-    });
 
     const serviceCounts = allBookings.reduce(
         (acc: Record<string, number>, booking: any) => {

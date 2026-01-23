@@ -1,6 +1,5 @@
 import { createBooking } from './bookingController';
 import { prisma } from '../config/database';
-import { AppError } from '../middleware/errorHandler';
 import { createBookingSchema } from '../validators/booking.validator';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -41,9 +40,9 @@ jest.mock('../validators/booking.validator', () => ({
   }));
 
 describe('createBooking', () => {
-  let req;
-  let res;
-  let next;
+  let req: any;
+  let res: any;
+  let next: any;
 
   beforeEach(() => {
     req = {
@@ -63,7 +62,7 @@ describe('createBooking', () => {
     };
     next = jest.fn();
     jest.mocked(createBookingSchema.parse).mockReturnValue(req.body);
-    jest.mocked(uuidv4).mockReturnValue('mock-uuid');
+    (jest.mocked(uuidv4) as any).mockReturnValue('mock-uuid');
   });
 
   afterEach(() => {
@@ -71,14 +70,14 @@ describe('createBooking', () => {
   });
 
   it('should create a booking successfully', async () => {
-    jest.mocked(prisma.service.findUnique).mockResolvedValue({ id: 'service1', isActive: true });
-    jest.mocked(prisma.barber.findUnique).mockResolvedValue({ id: 'barber1', isActive: true });
+    jest.mocked(prisma.service.findUnique).mockResolvedValue({ id: 'service1', isActive: true } as any);
+    jest.mocked(prisma.barber.findUnique).mockResolvedValue({ id: 'barber1', isActive: true } as any);
     jest.mocked(prisma.booking.findFirst).mockResolvedValue(null);
     jest.mocked(prisma.blockedSlot.findUnique).mockResolvedValue(null);
     jest.mocked(prisma.customer.findUnique).mockResolvedValue(null);
-    jest.mocked(prisma.customer.create).mockResolvedValue({ id: 'customer1' });
-    jest.mocked(prisma.booking.create).mockResolvedValue({ id: 'booking1' });
-    jest.mocked(prisma.systemLog.create).mockResolvedValue({ id: 'log1' });
+    jest.mocked(prisma.customer.create).mockResolvedValue({ id: 'customer1' } as any);
+    jest.mocked(prisma.booking.create).mockResolvedValue({ id: 'booking1' } as any);
+    jest.mocked(prisma.systemLog.create).mockResolvedValue({ id: 'log1' } as any);
 
     await createBooking(req, res, next);
 
