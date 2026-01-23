@@ -1,10 +1,19 @@
 import { GoogleGenAI, Chat } from "@google/genai";
 import { SERVICES, BARBERS } from '../constants';
 
-const apiKey = process.env.API_KEY || '';
+// Use Vite environment variable (works in browser)
+// For Vercel deployment, set VITE_GEMINI_API_KEY in environment variables
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || (typeof process !== 'undefined' && process.env?.API_KEY) || '';
 
-// Initialize Gemini client
-const ai = new GoogleGenAI({ apiKey });
+// Initialize Gemini client only if API key is available
+let ai: GoogleGenAI | null = null;
+if (apiKey) {
+  try {
+    ai = new GoogleGenAI({ apiKey });
+  } catch (error) {
+    console.error('Failed to initialize Gemini AI:', error);
+  }
+}
 
 // Construct a system instruction that gives the bot context about the shop
 const SYSTEM_INSTRUCTION = `
@@ -27,8 +36,9 @@ Keep responses concise, suitable for a chat interface. Use emojis sparingly but 
 let chatSession: Chat | null = null;
 
 export const getChatResponse = async (userMessage: string): Promise<string> => {
-  if (!apiKey) {
-    return "I'm currently undergoing maintenance (API Key missing). Please try again later.";
+  if (!apiKey || !ai) {
+    console.warn('Gemini API key not configured. Set VITE_GEMINI_API_KEY environment variable.');
+    return "I'm currently undergoing maintenance (API Key missing). Please try again later. To enable the chat bot, please configure the Gemini API key.";
   }
 
   try {
