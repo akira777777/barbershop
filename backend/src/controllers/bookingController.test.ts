@@ -1,6 +1,5 @@
 import { createBooking } from './bookingController';
 import { prisma } from '../config/database';
-import { AppError } from '../middleware/errorHandler';
 import { createBookingSchema } from '../validators/booking.validator';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -41,9 +40,9 @@ jest.mock('../validators/booking.validator', () => ({
   }));
 
 describe('createBooking', () => {
-  let req;
-  let res;
-  let next;
+  let req: any;
+  let res: any;
+  let next: any;
 
   beforeEach(() => {
     req = {
@@ -57,13 +56,9 @@ describe('createBooking', () => {
         specialRequests: '',
       },
     };
-    res = {
-      status: jest.fn().mockReturnThis(),
-      json: jest.fn(),
-    };
     next = jest.fn();
-    jest.mocked(createBookingSchema.parse).mockReturnValue(req.body);
-    jest.mocked(uuidv4).mockReturnValue('mock-uuid');
+    (createBookingSchema.parse as jest.Mock).mockReturnValue(req.body);
+    (uuidv4 as unknown as jest.Mock).mockReturnValue('mock-uuid');
   });
 
   afterEach(() => {
@@ -71,16 +66,28 @@ describe('createBooking', () => {
   });
 
   it('should create a booking successfully', async () => {
-    jest.mocked(prisma.service.findUnique).mockResolvedValue({ id: 'service1', isActive: true });
-    jest.mocked(prisma.barber.findUnique).mockResolvedValue({ id: 'barber1', isActive: true });
-    jest.mocked(prisma.booking.findFirst).mockResolvedValue(null);
-    jest.mocked(prisma.blockedSlot.findUnique).mockResolvedValue(null);
-    jest.mocked(prisma.customer.findUnique).mockResolvedValue(null);
-    jest.mocked(prisma.customer.create).mockResolvedValue({ id: 'customer1' });
-    jest.mocked(prisma.booking.create).mockResolvedValue({ id: 'booking1' });
-    jest.mocked(prisma.systemLog.create).mockResolvedValue({ id: 'log1' });
+    (prisma.service.findUnique as jest.Mock).mockResolvedValue({ id: 'service1', isActive: true });
+    (prisma.barber.findUnique as jest.Mock).mockResolvedValue({ id: 'barber1', isActive: true });
+    (prisma.booking.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.blockedSlot.findUnique as jest.Mock).mockResolvedValue(null);
+    (prisma.customer.findUnique as jest.Mock).mockResolvedValue(null);
+    (prisma.customer.create as jest.Mock).mockResolvedValue({ id: 'customer1' });
+    (prisma.booking.create as jest.Mock).mockResolvedValue({ id: 'booking1' });
+    (prisma.systemLog.create as jest.Mock).mockResolvedValue({ id: 'log1' });
 
-    await createBooking(req, res, next);
+    let resolveJson: (value: unknown) => void;
+    const completionPromise = new Promise(resolve => {
+        resolveJson = resolve;
+    });
+
+    res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn().mockImplementation((data) => resolveJson(data)),
+    };
+
+    createBooking(req, res, next);
+
+    await completionPromise;
 
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith(
