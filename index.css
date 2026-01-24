@@ -41,6 +41,20 @@
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/* Slow spin animation for badges */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin 20s linear infinite;
+}
+
 /* Mask gradient for images */
 .mask-image-gradient {
   mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
