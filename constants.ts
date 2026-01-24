@@ -70,7 +70,7 @@ export const BARBERS: Barber[] = [
     id: 'b1',
     name: 'Marcus "The Blade"',
     role: 'Master Barber',
-    image: 'https://images.unsplash.com/photo-1583542225031-4884a04927ba?q=80&w=2574&auto=format&fit=crop',
+    image: '/images/barbers/marcus-the-blade.png',
     specialties: ['Fades', 'Razor Art'],
   },
   {
