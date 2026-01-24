@@ -106,3 +106,6 @@ out
 
 # Architecture specific
 test_output.txt
+
+# Debug logs
+.cursor/debug.log

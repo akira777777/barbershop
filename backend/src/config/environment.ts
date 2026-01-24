@@ -44,6 +44,10 @@ const envSchema = z.object({
 
     // Frontend
     FRONTEND_URL: z.string().url().default('http://localhost:5173'),
+    
+    // Netlify (optional, set automatically in Netlify environment)
+    NETLIFY_URL: z.string().url().optional(),
+    DEPLOY_PRIME_URL: z.string().url().optional(),
 
     // Rate Limiting
     RATE_LIMIT_WINDOW_MS: z.string().transform(Number).pipe(z.number().int().positive()).default('900000'),

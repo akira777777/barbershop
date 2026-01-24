@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "cd backend && npm run prisma:generate && cd .. && vite build",
+    "preview": "vite preview",
+    "netlify:build": "cd backend && npm install && npm run prisma:generate && npm run build && cd .. && npm install && vite build"
   },
   "dependencies": {
     "@google/genai": "^1.38.0",

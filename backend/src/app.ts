@@ -17,11 +17,27 @@ const app: Application = express();
 app.use(helmet());
 
 // CORS - разрешает запросы только с фронтенда
+// In Netlify, allow requests from the Netlify domain
+const allowedOrigins = [
+    config.frontendUrl,
+    process.env.NETLIFY_URL, // Netlify deployment URL
+    process.env.DEPLOY_PRIME_URL, // Netlify preview URL
+].filter(Boolean) as string[];
+
 app.use(
     cors({
-        origin: config.frontendUrl,
+        origin: (origin, callback) => {
+            // Allow requests with no origin (mobile apps, Postman, etc.)
+            if (!origin) return callback(null, true);
+            
+            if (allowedOrigins.includes(origin) || process.env.NODE_ENV === 'development') {
+                callback(null, true);
+            } else {
+                callback(new Error('Not allowed by CORS'));
+            }
+        },
         credentials: true,
-        methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'],
+        methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
     })
 );
