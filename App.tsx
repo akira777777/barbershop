@@ -7,6 +7,7 @@ import { Booking, Customer, SystemLog, InventoryItem } from './types';
 import BookingModal from './components/BookingModal';
 import AdminDashboard from './components/AdminDashboard';
 import TelegramBot from './components/TelegramBot';
+import { HeritageSection } from './components/AdditionalSections';
 
 enum View {
   LANDING = 'LANDING',
@@ -454,6 +455,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onBookClick }) => {
           </div>
         </div>
       </section>
+
+      {/* 5.5 Heritage & Tradition Section - NEW */}
+      <HeritageSection />
 
       {/* 6. Location (Dark Theme) */}
       <section className="relative h-[600px] bg-[#12110d] flex items-center" id="contact">
