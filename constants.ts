@@ -50,6 +50,7 @@ export const SERVICES: Service[] = [
     price: 20,
     description: 'Single guard all over, tapered edges, hot towel.',
     category: 'hair',
+    imageUrl: '/images/services/buzz-cut-service.jpg',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-barber-cutting-hair-with-trimmer-5398/1080p.mp4'
   },
   {
@@ -59,6 +60,7 @@ export const SERVICES: Service[] = [
     price: 30,
     description: 'Traditional straight razor shave with essential oils.',
     category: 'beard',
+    imageUrl: '/images/services/hot-towel-shave-service.jpg',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-barber-applying-shaving-foam-5400/1080p.mp4'
   }
 ];
