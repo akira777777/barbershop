@@ -109,3 +109,6 @@ test_output.txt
 
 # Debug logs
 .cursor/debug.log
+
+# Local Netlify folder
+.netlify
