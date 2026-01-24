@@ -401,27 +401,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onBookClick }) => {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl"></div>
 
             <img
-              src="https://images.unsplash.com/photo-1593702295094-aea8c5c13586?q=80&w=2574&auto=format&fit=crop"
+              src="/images/hero-main.png"
               alt="Barber Model"
-              className="relative z-10 w-full max-w-[600px] object-cover mask-image-gradient"
-              style={{
-                maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
-              }}
+              className="relative z-10 w-full max-w-[600px] object-contain drop-shadow-2xl"
             />
-
-            {/* Floating Badge */}
-            <div className="absolute bottom-20 -left-10 z-20 bg-black/80 backdrop-blur border border-white/10 p-4 rounded-full w-32 h-32 flex flex-col items-center justify-center text-center hidden lg:flex" style={{ animation: 'spin 20s linear infinite' }}>
-              <svg viewBox="0 0 100 100" width="100" height="100" className="absolute top-0 left-0 w-full h-full">
-                <path id="curve" d="M 50 50 m -37 0 a 37 37 0 1 1 74 0 a 37 37 0 1 1 -74 0" fill="transparent" />
-                <text className="text-[10px] uppercase font-bold tracking-[0.2em] fill-primary">
-                  <textPath href="#curve">
-                    Premium Quality * Since 2012 *
-                  </textPath>
-                </text>
-              </svg>
-              <Scissors size={24} className="text-white" />
-            </div>
           </div>
         </div>
       </section>
