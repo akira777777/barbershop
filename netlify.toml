@@ -1,6 +1,8 @@
 [build]
   # Build command - generates Prisma client, compiles backend, and builds frontend
   command = "cd backend && npm install && npm run prisma:generate && npm run build && cd .. && npm install && cd netlify/functions && npm install && cd ../.. && npm run build"
+  # Copy backend node_modules to function directory for dependencies
+  # Note: Netlify will bundle dependencies, but backend dist needs access to node_modules
   # Publish directory (Vite output)
   publish = "dist"
   
@@ -15,6 +17,10 @@
   directory = "netlify/functions"
   # Node.js version for functions
   node_bundler = "esbuild"
+
+# Plugin to install function dependencies
+[[plugins]]
+  package = "@netlify/plugin-functions-install-core"
   
 # Redirect all API requests to the serverless function
 [[redirects]]
