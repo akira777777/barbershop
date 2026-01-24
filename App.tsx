@@ -401,7 +401,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onBookClick }) => {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl"></div>
 
             <img
-              src="/images/hero-main.png"
+              src="/images/hero-image.png"
               alt="Barber Model"
               className="relative z-10 w-full max-w-[600px] object-contain drop-shadow-2xl"
             />

@@ -70,7 +70,7 @@ export const BARBERS: Barber[] = [
     id: 'b1',
     name: 'Marcus "The Blade"',
     role: 'Master Barber',
-    image: '/images/barbers/marcus-the-blade.png',
+    image: '/images/barbers/barber-marcus.png',
     specialties: ['Fades', 'Razor Art'],
   },
   {
