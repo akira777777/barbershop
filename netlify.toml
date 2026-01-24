@@ -1,6 +1,6 @@
 [build]
   # Build command - generates Prisma client, compiles backend, and builds frontend
-  command = "cd backend && npm install && npm run prisma:generate && npm run build && cd .. && npm install && cd netlify/functions && npm install && cd ../../backend && npx prisma generate --generator client --schema=prisma/schema.prisma --output=../netlify/functions/node_modules/@prisma/client && cd ../netlify/functions && cd ../.. && npm run build"
+  command = "cd backend && npm install && npm run prisma:generate && npm run build && cd .. && npm install && cd netlify/functions && npm install && mkdir -p node_modules/@prisma && cp -r ../../backend/node_modules/@prisma/client node_modules/@prisma/ && cd ../.. && npm run build"
   # Publish directory (Vite output)
   publish = "dist"
   
