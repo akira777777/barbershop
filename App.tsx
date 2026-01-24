@@ -200,6 +200,7 @@ interface LandingPageProps {
 const ServiceCard: React.FC<{ service: any; onClick: () => void }> = ({ service, onClick }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [imageError, setImageError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleMouseEnter = () => {
     // Only play video if no custom image is available
@@ -224,24 +225,51 @@ const ServiceCard: React.FC<{ service: any; onClick: () => void }> = ({ service,
     >
       <div className="absolute inset-0 bg-black/60 z-20 pointer-events-none group-hover:bg-black/40 transition-colors duration-500"></div>
 
-      {/* Video Background Layer */}
-      <video
-        ref={videoRef}
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 grayscale group-hover:grayscale-0"
-        src={service.videoUrl}
-      />
+      {/* Loading Skeleton */}
+      {service.imageUrl && isLoading && !imageError && (
+        <div className="absolute inset-0 z-10 bg-zinc-900 animate-pulse flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+        </div>
+      )}
 
-      {/* Fallback Image Layer */}
-      <div className="absolute inset-0 z-0">
+      {/* Custom Image Background (Priority) */}
+      {service.imageUrl && !imageError ? (
         <img
+          src={service.imageUrl}
           alt={service.name}
-          className="w-full h-full object-cover grayscale opacity-60 group-hover:scale-105 transition-transform duration-700"
-          src={`https://source.unsplash.com/random/800x600/?barber,${service.category},haircut`}
+          loading="lazy"
+          onLoad={() => setIsLoading(false)}
+          onError={() => {
+            setImageError(true);
+            setIsLoading(false);
+          }}
+          className={`absolute inset-0 w-full h-full object-cover z-10 transition-all duration-700 group-hover:scale-110 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
         />
-      </div>
+      ) : service.videoUrl ? (
+        /* Video Background Layer (Fallback) */
+        <video
+          ref={videoRef}
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 grayscale group-hover:grayscale-0"
+          src={service.videoUrl}
+        />
+      ) : (
+        /* Final Fallback - Solid color */
+        <div className="absolute inset-0 z-10 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black"></div>
+      )}
+
+      {/* Static Background Image (Behind video/image, only if no custom image) */}
+      {!service.imageUrl && (
+        <div className="absolute inset-0 z-0">
+          <img
+            alt={service.name}
+            className="w-full h-full object-cover grayscale opacity-60 group-hover:scale-105 transition-transform duration-700"
+            src={`https://source.unsplash.com/random/800x600/?barber,${service.category},haircut`}
+          />
+        </div>
+      )}
 
       <div className="absolute bottom-0 left-0 p-6 z-30 w-full">
         <div className="flex flex-col gap-2">
