@@ -1,0 +1,52 @@
+// MANUAL UPDATE NEEDED FOR App.tsx ServiceCard component (lines 226-243)
+// Replace the media rendering section with this code:
+
+      {/* Custom Image Background (Priority) */}
+      {service.imageUrl && !imageError ? (
+        <img
+          src={service.imageUrl}
+          alt={service.name}
+          loading="lazy"
+          onError={() => setImageError(true)}
+          className="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-110"
+        />
+      ) : service.videoUrl ? (
+        /* Video Background Layer (Fallback) */
+        <video
+          ref={videoRef}
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 grayscale group-hover:grayscale-0"
+          src={service.videoUrl}
+        />
+      ) : (
+        /* Final Fallback - Solid color */
+        <div className="absolute inset-0 z-10 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black"></div>
+      )}
+
+      {/* Static Background Image (Behind video/image, only if no custom image) */}
+      {!service.imageUrl && (
+        <div className="absolute inset-0 z-0">
+          <img
+            alt={service.name}
+            className="w-full h-full object-cover grayscale opacity-60 group-hover:scale-105 transition-transform duration-700"
+            src={`https://source.unsplash.com/random/800x600/?barber,${service.category},haircut`}
+          />
+        </div>
+      )}
+
+// Also update handleMouseEnter to check for imageUrl:
+  const handleMouseEnter = () => {
+    // Only play video if no custom image is available  
+    if (videoRef.current && !service.imageUrl) {
+      videoRef.current.play().catch(() => { });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (videoRef.current && !service.imageUrl) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  };

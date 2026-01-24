@@ -199,15 +199,17 @@ interface LandingPageProps {
 
 const ServiceCard: React.FC<{ service: any; onClick: () => void }> = ({ service, onClick }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [imageError, setImageError] = useState(false);
 
   const handleMouseEnter = () => {
-    if (videoRef.current) {
+    // Only play video if no custom image is available
+    if (videoRef.current && !service.imageUrl) {
       videoRef.current.play().catch(() => { });
     }
   };
 
   const handleMouseLeave = () => {
-    if (videoRef.current) {
+    if (videoRef.current && !service.imageUrl) {
       videoRef.current.pause();
       videoRef.current.currentTime = 0;
     }

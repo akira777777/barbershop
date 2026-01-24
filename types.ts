@@ -5,7 +5,8 @@ export interface Service {
   price: number;
   description: string;
   category?: 'hair' | 'beard' | 'combo' | 'kids';
-  videoUrl?: string; // New: Video background
+  videoUrl?: string; // Video background
+  imageUrl?: string; // Custom service image (preferred over video)
 }
 
 export interface Barber {

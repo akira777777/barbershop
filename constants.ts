@@ -10,6 +10,7 @@ export const SERVICES: Service[] = [
     price: 35,
     description: 'Precision haircut with hot towel finish and styling.',
     category: 'hair',
+    imageUrl: '/images/services/classic-cut-service.jpg',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-haircut-with-scissors-5390/1080p.mp4'
   },
   {
@@ -19,6 +20,7 @@ export const SERVICES: Service[] = [
     price: 25,
     description: 'Expert trimming, shaping, and conditioning for your beard.',
     category: 'beard',
+    imageUrl: '/images/services/beard-sculpting-service.jpg',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-shaving-beard-with-electric-razor-5396/1080p.mp4'
   },
   {
@@ -28,6 +30,7 @@ export const SERVICES: Service[] = [
     price: 65,
     description: 'Haircut, beard trim, facial massage, and hot towel shave.',
     category: 'combo',
+    imageUrl: '/images/services/royal-treatment-service.jpg',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-barber-spraying-water-5395/1080p.mp4'
   },
   {
@@ -37,6 +40,7 @@ export const SERVICES: Service[] = [
     price: 25,
     description: 'Gentle and stylish cut for gentlemen under 12.',
     category: 'kids',
+    imageUrl: '/images/services/kids-cut-service.jpg',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-haircut-with-scissors-5390/1080p.mp4'
   },
   {
@@ -123,11 +127,11 @@ export const MOCK_CUSTOMERS: Customer[] = [
 ];
 
 export const MOCK_INVENTORY: InventoryItem[] = [
-    { id: 'i1', name: 'Matte Pomade (Strong)', stock: 24, threshold: 10, unit: 'tins' },
-    { id: 'i2', name: 'Beard Oil (Sandalwood)', stock: 5, threshold: 8, unit: 'bottles' }, // Low stock
-    { id: 'i3', name: 'Shaving Cream (Pro)', stock: 12, threshold: 5, unit: 'tubes' },
-    { id: 'i4', name: 'Aftershave Splash', stock: 3, threshold: 5, unit: 'bottles' }, // Low stock
-    { id: 'i5', name: 'Neck Strips', stock: 4, threshold: 2, unit: 'rolls' },
+  { id: 'i1', name: 'Matte Pomade (Strong)', stock: 24, threshold: 10, unit: 'tins' },
+  { id: 'i2', name: 'Beard Oil (Sandalwood)', stock: 5, threshold: 8, unit: 'bottles' }, // Low stock
+  { id: 'i3', name: 'Shaving Cream (Pro)', stock: 12, threshold: 5, unit: 'tubes' },
+  { id: 'i4', name: 'Aftershave Splash', stock: 3, threshold: 5, unit: 'bottles' }, // Low stock
+  { id: 'i5', name: 'Neck Strips', stock: 4, threshold: 2, unit: 'rolls' },
 ];
 
 export const TIME_SLOTS = [
