@@ -150,6 +150,7 @@ describe('createBooking', () => {
 
     await createBooking(req as Request, res as Response, next);
 
+    expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({

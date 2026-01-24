@@ -35,7 +35,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
       if (initialData.date) setSelectedDate(initialData.date);
       if (initialData.time) setSelectedTime(initialData.time);
     } else if (!isOpen) {
-       // Optional: reset logic on close handled by closeAndReset
+      // Optional: reset logic on close handled by closeAndReset
     }
   }, [isOpen, initialData]);
 
@@ -47,9 +47,6 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedService && selectedBarber && selectedDate && selectedTime && customerName) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:47',message:'handleSubmit called',data:{selectedService:selectedService?.id,selectedBarber:selectedBarber?.id,selectedDate,selectedTime,customerName},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-      // #endregion
       const newBooking: Booking = {
         id: Math.random().toString(36).substr(2, 9),
         serviceId: selectedService.id,
@@ -62,18 +59,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
         status: 'confirmed',
         createdAt: Date.now(),
       };
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:62',message:'Creating booking locally (no API call)',data:{bookingId:newBooking.id,serviceId:newBooking.serviceId,barberId:newBooking.barberId,date:newBooking.date,time:newBooking.time},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-      // #endregion
       onBook(newBooking);
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:64',message:'onBook callback called, moving to success step',data:{bookingId:newBooking.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-      // #endregion
       setStep(5); // Success step
     } else {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/253409b5-c7f0-47ff-a765-f3e94ab03a28',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookingModal.tsx:65',message:'handleSubmit validation failed',data:{hasService:!!selectedService,hasBarber:!!selectedBarber,hasDate:!!selectedDate,hasTime:!!selectedTime,hasCustomerName:!!customerName},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-      // #endregion
     }
   };
 
@@ -95,15 +83,15 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
   const currentHour = new Date().getHours();
   // If it's evening (> 17), recommend morning slots. Else recommend afternoon.
   const isEvening = currentHour > 17;
-  
+
   const getSlotPriority = (time: string) => {
-      const timeHour = parseInt(time.split(':')[0]);
-      const isPM = time.includes('PM') && timeHour !== 12;
-      const hour24 = isPM ? timeHour + 12 : timeHour;
-      
-      if (isEvening && hour24 < 12) return 1; // Prioritize morning
-      if (!isEvening && hour24 >= 12) return 1; // Prioritize afternoon
-      return 2;
+    const timeHour = parseInt(time.split(':')[0]);
+    const isPM = time.includes('PM') && timeHour !== 12;
+    const hour24 = isPM ? timeHour + 12 : timeHour;
+
+    if (isEvening && hour24 < 12) return 1; // Prioritize morning
+    if (!isEvening && hour24 >= 12) return 1; // Prioritize afternoon
+    return 2;
   };
 
   const sortedSlots = [...TIME_SLOTS].sort((a, b) => getSlotPriority(a) - getSlotPriority(b));
@@ -111,7 +99,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
       <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-zinc-200 dark:border-zinc-800">
           <h2 className="text-2xl font-serif font-bold text-zinc-900 dark:text-zinc-100">
@@ -124,15 +112,14 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
-          
+
           {/* Progress Bar (hidden on success) */}
           {step < 5 && (
             <div className="flex items-center justify-between mb-8 px-4">
               {[1, 2, 3, 4].map((s) => (
                 <div key={s} className="flex flex-col items-center">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
-                    step >= s ? 'bg-barber-500 text-white shadow-lg shadow-barber-500/40' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400'
-                  }`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${step >= s ? 'bg-barber-500 text-white shadow-lg shadow-barber-500/40' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400'
+                    }`}>
                     {s}
                   </div>
                 </div>
@@ -150,11 +137,10 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
                   <button
                     key={service.id}
                     onClick={() => setSelectedService(service)}
-                    className={`p-4 rounded-xl border-2 text-left transition-all ${
-                      selectedService?.id === service.id
+                    className={`p-4 rounded-xl border-2 text-left transition-all ${selectedService?.id === service.id
                         ? 'border-barber-500 bg-barber-50 dark:bg-barber-900/20'
                         : 'border-zinc-200 dark:border-zinc-800 hover:border-barber-300'
-                    }`}
+                      }`}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <span className="font-bold text-zinc-900 dark:text-zinc-100">{service.name}</span>
@@ -179,21 +165,20 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
                   <button
                     key={barber.id}
                     onClick={() => setSelectedBarber(barber)}
-                    className={`p-4 rounded-xl border-2 flex flex-col items-center text-center transition-all relative overflow-hidden group ${
-                      selectedBarber?.id === barber.id
+                    className={`p-4 rounded-xl border-2 flex flex-col items-center text-center transition-all relative overflow-hidden group ${selectedBarber?.id === barber.id
                         ? 'border-barber-500 bg-barber-50 dark:bg-barber-900/20'
                         : 'border-zinc-200 dark:border-zinc-800 hover:border-barber-300'
-                    }`}
+                      }`}
                   >
                     <div className="relative">
-                        <img src={barber.image} alt={barber.name} className="w-20 h-20 rounded-full object-cover mb-3 border-2 border-white dark:border-zinc-700 shadow-md" />
-                        <div className={`absolute bottom-0 right-0 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center ${selectedBarber?.id === barber.id ? 'bg-green-500' : 'bg-zinc-300'}`}>
-                           <div className="w-2 h-2 bg-white rounded-full"></div>
-                        </div>
+                      <img src={barber.image} alt={barber.name} className="w-20 h-20 rounded-full object-cover mb-3 border-2 border-white dark:border-zinc-700 shadow-md" />
+                      <div className={`absolute bottom-0 right-0 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center ${selectedBarber?.id === barber.id ? 'bg-green-500' : 'bg-zinc-300'}`}>
+                        <div className="w-2 h-2 bg-white rounded-full"></div>
+                      </div>
                     </div>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">{barber.name}</span>
                     <span className="text-xs text-barber-600 dark:text-barber-400">{barber.role}</span>
-                    
+
                     {/* Visual Seat Indicator */}
                     <div className="mt-3 text-[10px] bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded text-zinc-500 uppercase tracking-widest">Station {barber.id.replace('b', '0')}</div>
                   </button>
@@ -215,30 +200,29 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
                   min={new Date().toISOString().split('T')[0]}
                 />
               </div>
-              
+
               <div>
                 <div className="flex justify-between items-center mb-2">
-                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Available Slots</label>
-                    <span className="text-xs text-barber-500 font-bold bg-barber-100 dark:bg-barber-900/30 px-2 py-1 rounded-full">
-                        Recommended for you
-                    </span>
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Available Slots</label>
+                  <span className="text-xs text-barber-500 font-bold bg-barber-100 dark:bg-barber-900/30 px-2 py-1 rounded-full">
+                    Recommended for you
+                  </span>
                 </div>
-                
+
                 <div className="grid grid-cols-3 gap-2">
                   {sortedSlots.map((time, idx) => (
                     <button
                       key={time}
                       onClick={() => setSelectedTime(time)}
-                      className={`py-2 px-3 rounded-lg text-sm font-medium transition-colors relative ${
-                        selectedTime === time
+                      className={`py-2 px-3 rounded-lg text-sm font-medium transition-colors relative ${selectedTime === time
                           ? 'bg-barber-500 text-white'
                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                      }`}
+                        }`}
                     >
                       {time}
                       {/* Visual cue for recommended slots (first 3) */}
                       {idx < 3 && selectedTime !== time && (
-                          <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full"></span>
+                        <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full"></span>
                       )}
                     </button>
                   ))}
@@ -299,22 +283,22 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
                   </div>
                 </div>
               </div>
-              
+
               {/* Payment Buttons */}
-               <div className="grid grid-cols-2 gap-3 pt-4">
-                  <button type="submit" className="bg-black text-white py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-zinc-900 font-medium">
-                      <span className="font-bold">Pay</span>
-                  </button>
-                  <button type="submit" className="bg-white border border-zinc-300 text-zinc-900 py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-zinc-50 font-medium">
-                     <span className="text-blue-500 font-bold">G</span> <span className="font-bold">Pay</span>
-                  </button>
-               </div>
-               <button 
+              <div className="grid grid-cols-2 gap-3 pt-4">
+                <button type="submit" className="bg-black text-white py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-zinc-900 font-medium">
+                  <span className="font-bold">Pay</span>
+                </button>
+                <button type="submit" className="bg-white border border-zinc-300 text-zinc-900 py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-zinc-50 font-medium">
+                  <span className="text-blue-500 font-bold">G</span> <span className="font-bold">Pay</span>
+                </button>
+              </div>
+              <button
                 type="submit"
                 className="w-full text-sm text-zinc-500 hover:text-zinc-900 underline mt-2"
-               >
-                 Or pay at the shop
-               </button>
+              >
+                Or pay at the shop
+              </button>
             </form>
           )}
 
@@ -330,8 +314,8 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
                 <br />
                 We look forward to seeing you at <span className="font-medium text-zinc-900 dark:text-zinc-200">{SHOP_ADDRESS}</span>.
               </p>
-               <p className="text-zinc-500 dark:text-zinc-500 text-sm max-w-xs mx-auto mb-8">
-                 A confirmation has been sent to your Telegram.
+              <p className="text-zinc-500 dark:text-zinc-500 text-sm max-w-xs mx-auto mb-8">
+                A confirmation has been sent to your Telegram.
               </p>
               <button
                 onClick={closeAndReset}
@@ -357,7 +341,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, onBook, in
             ) : (
               <div></div>
             )}
-            
+
             <button
               onClick={handleNext}
               disabled={

@@ -129,6 +129,6 @@ function handlePrismaError(err: PrismaClientKnownRequestError, res: Response) {
 // Обертка для async функций, чтобы избежать try-catch в каждом контроллере
 export const asyncHandler = (fn: Function) => {
     return (req: Request, res: Response, next: NextFunction) => {
-        Promise.resolve(fn(req, res, next)).catch(next);
+        return Promise.resolve(fn(req, res, next)).catch(next);
     };
 };
