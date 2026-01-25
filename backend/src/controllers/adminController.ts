@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/database.js';
+import { InventoryItem } from '@prisma/client';
 import { config } from '../config/environment.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { z } from 'zod';
@@ -149,8 +150,11 @@ export const getDashboardAnalytics = asyncHandler(async (_req: Request, res: Res
     }, 0);
 
     // 7. Low stock items
-    const allInventoryItems = await prisma.inventoryItem.findMany();
-    const lowStockItems = allInventoryItems.filter(item => item.stock <= item.threshold);
+    const lowStockItems = await prisma.$queryRaw<InventoryItem[]>`
+        SELECT "id", "name", "stock", "threshold", "unit", "createdAt", "updatedAt"
+        FROM "inventory_items"
+        WHERE "stock" <= "threshold"
+    `;
 
     // 8. График записей по дням (последние 7 дней)
     const bookingsByDay = await Promise.all(
